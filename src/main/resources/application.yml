@@ -1,0 +1,50 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /client
+  ssl:
+    enabled: false  # Клиенту не нужен свой SSL
+
+spring:
+  application:
+    name: mtls-spring-client
+  main:
+    banner-mode: console
+  jackson:
+    default-property-inclusion: NON_NULL
+
+# Настройки сервера к которому подключаемся
+mtls:
+  server:
+    base-url: https://localhost:8443
+    api:
+      hello: /api/hello
+      echo: /api/echo
+  keystore:
+    path: classpath:ssl/client.p12
+    password: changeit
+    type: PKCS12
+  truststore:
+    path: classpath:ssl/truststore.jks
+    password: changeit
+    type: JKS
+
+# Логирование SSL/TLS
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.apache.http: DEBUG
+    org.springframework.web.client.RestTemplate: DEBUG
+    sun.security.ssl: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
